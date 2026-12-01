@@ -1,50 +1,67 @@
-import 'dart:convert';
+import 'dart:async';
+import 'dart:developer' as developer;
 import 'dart:io';
 
+import '../protocol/mensaje.dart';
+
+/// Cliente del Votante: mantiene la conexión TCP con el Master.
+///
+/// Los mensajes recibidos se publican en [mensajes]. Cuando la conexión se
+/// cierra (por el Master, por la red o por [disconnect]) el flujo termina.
 class SocketClient {
   Socket? _socket;
+  StreamController<Mensaje>? _mensajes;
 
-  Function(List<String>)? onOpcionesRecibidas;
+  bool get conectado => _socket != null;
 
-  Future<bool> connect(String ip, {int port = 4040}) async {
-  try {
-    _socket = await Socket.connect(ip, port);
-    print('✅ Conectado al servidor: $ip:$port');
+  Stream<Mensaje> get mensajes =>
+      _mensajes?.stream ?? const Stream<Mensaje>.empty();
 
-    _socket!.listen((data) {
-      final message = utf8.decode(data).trim();
-      final decoded = json.decode(message);
+  /// Conecta con el Master y envía el nombre del votante.
+  ///
+  /// Lanza [SocketException] si no se puede conectar en [timeout].
+  Future<void> connect(
+    String host,
+    String nombre, {
+    int port = kPuertoTcp,
+    Duration timeout = const Duration(seconds: 5),
+  }) async {
+    await disconnect();
+    final socket = await Socket.connect(host, port, timeout: timeout);
+    socket.setOption(SocketOption.tcpNoDelay, true);
+    _socket = socket;
+    // Sin broadcast: guarda los mensajes hasta que la UI se suscriba.
+    final controlador = StreamController<Mensaje>();
+    _mensajes = controlador;
 
-      if (decoded['tipo'] == 'opciones') {
-        final opciones = List<String>.from(decoded['opciones']);
-        if (onOpcionesRecibidas != null) {
-          onOpcionesRecibidas!(opciones);
-        }
-      }
-    });
+    leerMensajes(socket).listen(
+      controlador.add,
+      onError: (Object e) => developer.log('Error: $e', name: 'SocketClient'),
+      onDone: () {
+        if (identical(_socket, socket)) _socket = null;
+        socket.destroy();
+        controlador.close();
+      },
+      cancelOnError: true,
+    );
 
-    return true;
-  } catch (e) {
-    print('❌ No se pudo conectar al servidor: $e');
-    return false;
-  }
-}
-
-  void sendVote({required String nombre, required String opcion}) {
-    if (_socket != null) {
-      final voteData = json.encode({
-        'nombre': nombre,
-        'opcion': opcion,
-      });
-      _socket!.write(voteData + '\n'); // Asegura fin de línea
-      print('📤 Voto enviado: $voteData');
-    } else {
-      print('⚠️ No estás conectado al servidor');
-    }
+    _enviar(Mensaje.unirse(nombre));
   }
 
-  void disconnect() {
-    _socket?.destroy();
-    print('🔌 Desconectado del servidor');
+  void sendVote(String opcion) => _enviar(Mensaje.voto(opcion));
+
+  void _enviar(Mensaje mensaje) {
+    final socket = _socket;
+    if (socket == null) throw const SocketException('No hay conexión activa');
+    socket.write('${mensaje.codificar()}\n');
+  }
+
+  Future<void> disconnect() async {
+    final socket = _socket;
+    _socket = null;
+    socket?.destroy();
+    // No se espera a close(): si nadie escucha, nunca terminaría.
+    unawaited(_mensajes?.close());
+    _mensajes = null;
   }
 }

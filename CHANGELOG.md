@@ -4,6 +4,32 @@ Este archivo documenta los cambios importantes realizados en la app **Votación 
 
 ---
 
+## [1.0.0] - 2026-12-01
+
+Primera versión funcional: votación secreta real entre dispositivos de la misma wifi.
+
+### Añadido
+- Protocolo propio de mensajes JSON delimitados por línea sobre TCP (`lib/protocol/mensaje.dart`), robusto ante mensajes troceados o agrupados.
+- Descubrimiento automático del Master por **UDP broadcast** (puerto 4041); la IP manual sigue disponible como alternativa.
+- El Master muestra en tiempo real los participantes conectados, quién ha votado (sin saber qué) y el progreso de votos.
+- Cierre de la votación con envío de resultados a todos los votantes, con porcentajes y detección de empates.
+- Pantalla del Votante por pasos: buscar o introducir IP, elegir opción con confirmación, esperar y ver resultados.
+- Manejo de desconexiones: reconexión con el mismo nombre conservando el estado (no se puede votar dos veces), aviso cuando el Master termina y expulsión de conexiones que no se identifican.
+- Rechazo de nombres duplicados, opciones inválidas y votos fuera de plazo.
+- Interfaz Material 3 con tema claro/oscuro, reordenación de opciones y confirmación al salir con la votación abierta.
+- Script `tool/votantes_demo.dart` para simular votantes desde el PC.
+- Tests del controlador, del protocolo, de widgets y de integración con sockets TCP/UDP reales (24 tests).
+- Permisos de red en Android (release) y `NSLocalNetworkUsageDescription` en iOS.
+
+### Modificado
+- `VoteController` reescrito como `ChangeNotifier` sin dependencias de red; solo guarda el recuento por opción, nunca la relación nombre → voto.
+- `SocketServer` y `SocketClient` reescritos a partir del borrador de la 0.3.0.
+
+### Eliminado
+- Modelo `VotingOption`, sustituido por el recuento del controlador.
+
+---
+
 ## [0.3.0] - 2025-08-04
 
 ### Añadido

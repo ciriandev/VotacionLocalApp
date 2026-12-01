@@ -45,5 +45,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Se usa para encontrar votaciones y votar con otros dispositivos de tu red wifi.</string>
 </dict>
 </plist>

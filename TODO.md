@@ -18,13 +18,13 @@ Lista de tareas y funcionalidades planificadas para la app Flutter de votación 
 - [x] Crear sesión de votación como Master
 - [x] Introducir opciones de voto
 - [x] Servidor socket TCP para recibir conexiones de votantes
-- [ ] Votante detecta y se conecta al Master en la red
-- [ ] Votante introduce su nombre y vota (una sola vez)
-- [ ] Enviar confirmación de voto al Master
-- [ ] Mostrar en tiempo real:
-  - [ ] Número de votantes conectados
-  - [ ] Número de votos recibidos
-- [ ] Mostrar resultados al finalizar la votación
+- [x] Votante detecta y se conecta al Master en la red
+- [x] Votante introduce su nombre y vota (una sola vez)
+- [x] Enviar confirmación de voto al Master
+- [x] Mostrar en tiempo real:
+  - [x] Número de votantes conectados
+  - [x] Número de votos recibidos
+- [x] Mostrar resultados al finalizar la votación
 
 ---
 
@@ -32,23 +32,29 @@ Lista de tareas y funcionalidades planificadas para la app Flutter de votación 
 
 - [x] UI para introducir opciones de voto (Master)
 - [x] UI para votar (Votante)
-- [ ] Indicadores de conexión/voto en progreso
-- [ ] Mostrar resultados (gráfica o lista)
+- [x] Indicadores de conexión/voto en progreso
+- [x] Mostrar resultados (gráfica o lista)
 
 ---
 
 ## 🧪 Técnicas y pruebas
 
+- [x] Pruebas de extremo a extremo con dos emuladores Android
+- [x] Corregir pantalla del Votante en blanco en móviles (botón con ancho infinito)
 - [ ] Pruebas con dos dispositivos reales en red local
+- [x] Tests de controlador, protocolo e integración con sockets
 - [x] Compatibilidad con Android
 - [ ] Compatibilidad con iOS (opcional)
-- [ ] Manejo de errores en conexión
-- [ ] Evitar votos duplicados
+- [x] Manejo de errores en conexión
+- [x] Evitar votos duplicados
 
 ---
 
 ## 📝 Pendientes futuros
 
 - [ ] Guardar resultados localmente
-- [ ] Autodescubrimiento del Master (`multicast_dns`)
+- [ ] Exportar o compartir los resultados
+- [ ] Recordar el nombre del votante entre sesiones
+- [ ] Código QR con la IP del Master
+- [x] Autodescubrimiento del Master (UDP broadcast en lugar de `multicast_dns`)
 - [ ] Empaquetado para distribución (APK o IPA)
